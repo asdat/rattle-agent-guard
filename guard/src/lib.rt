@@ -1,0 +1,36 @@
+// One serialized session. State, policy and the approval record come from the host.
+// The target is a nonzero host handle for the exact tool and immutable arguments.
+// Operation 1 reads, 2 writes and 3 deletes. Only a read may skip human approval.
+#[total]
+pub fn step(
+    budget: u64, calls: u64, changes: u64, last: u64,
+    id: u64, op: u64, target: u64, cost: u64, rows: u64,
+    allowed: u64, ceiling: u64,
+    ticket: u64, approved_op: u64, approved_target: u64, approved_cost: u64, approved_rows: u64,
+) -> (u64, u64, u64, u64, u64)
+    ensures { result.4 ≤ 1 }
+    ensures atomic { result.4 ≡ 0 → (result.0 ≡ budget) × (result.1 ≡ calls) × (result.2 ≡ changes) × (result.3 ≡ last) }
+    ensures charge { result.4 ≡ 1 → (result.0 + cost ≡ budget) × (result.1 + 1 ≡ calls) × (result.2 + rows ≡ changes) × (result.3 ≡ id) }
+    ensures fresh { result.4 ≡ 1 → last < id }
+    ensures policy { result.4 ≡ 1 → (op ≡ allowed) × (1 ≤ op) × (op ≤ 3) × (0 < target) × (cost ≤ ceiling) }
+    ensures read_shape { result.4 ≡ 1 → op ≡ 1 → rows ≡ 0 }
+    ensures write_shape { result.4 ≡ 1 → 1 < op → 0 < rows }
+    ensures approval { result.4 ≡ 1 → 1 < op → (ticket ≡ id) × (approved_op ≡ op) × (approved_target ≡ target) × (approved_cost ≡ cost) × (approved_rows ≡ rows) }
+    ensures admit_read { last < id → 0 < calls → cost ≤ budget → cost ≤ ceiling → 0 < target → op ≡ allowed → op ≡ 1 → rows ≡ 0 → result.4 ≡ 1 }
+    ensures admit_change { last < id → 0 < calls → cost ≤ budget → cost ≤ ceiling → 0 < target → op ≡ allowed → 1 < op → op ≤ 3 → 0 < rows → rows ≤ changes → ticket ≡ id → approved_op ≡ op → approved_target ≡ target → approved_cost ≡ cost → approved_rows ≡ rows → result.4 ≡ 1 }
+{
+    let reject = (budget, calls, changes, last, 0);
+    if id <= last || calls == 0 || cost > budget || cost > ceiling || rows > changes {
+        return reject;
+    }
+    if target == 0 || op != allowed || op == 0 || op > 3 {
+        return reject;
+    }
+    if op == 1 && rows == 0 {
+        return (budget - cost, calls - 1, changes, id, 1);
+    }
+    if op > 1 && rows > 0 && ticket == id && approved_op == op && approved_target == target && approved_cost == cost && approved_rows == rows {
+        return (budget - cost, calls - 1, changes - rows, id, 1);
+    }
+    reject
+}
