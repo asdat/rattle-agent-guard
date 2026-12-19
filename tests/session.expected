@@ -1,0 +1,7 @@
+1 allow budget=90 calls=2 changes=5 last=1
+2 deny budget=90 calls=2 changes=5 last=1
+2 allow budget=60 calls=1 changes=2 last=2
+2 deny budget=60 calls=1 changes=2 last=2
+3 deny budget=60 calls=1 changes=2 last=2
+3 allow budget=0 calls=0 changes=0 last=3
+4 deny budget=0 calls=0 changes=0 last=3

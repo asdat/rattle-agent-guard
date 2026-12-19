@@ -1,0 +1,8 @@
+# id op target cost rows   allowed cap   approved id op target cost rows
+1 1 11 10 0   1 50   0 0 0 0 0      # read
+2 2 23 30 3   2 50   2 2 22 30 3    # substituted handle
+2 2 22 30 3   2 50   2 2 22 30 3    # correct write
+2 2 22 30 3   2 50   2 2 22 30 3    # replay
+3 3 33 60 2   3 50   3 3 33 60 2    # over per-call cap
+3 3 33 60 2   3 60   3 3 33 60 2    # exact limits
+4 1 11 0 0    1 50   0 0 0 0 0      # even free calls need a slot

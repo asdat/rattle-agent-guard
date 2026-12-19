@@ -1,0 +1,28 @@
+source_contracts UNSAT
+overflow_or_missing_return UNSAT
+admission UNSAT
+exact_transition UNSAT
+atomic_rejection UNSAT
+budget UNSAT
+calls UNSAT
+changes UNSAT
+authorization UNSAT
+approval UNSAT
+shape UNSAT
+replay UNSAT
+ranges UNSAT
+session_induction UNSAT
+source_equals_mir UNSAT
+Replay fixture passed
+Detected replay id <= last
+Detected authorization op != allowed ||
+Detected budget cost > ceiling ||
+Detected calls calls - 1
+Detected changes changes - rows
+Detected admission cost > budget
+Detected atomic_rejection changes, last, 0
+Detected approval && ticket == id
+Detected approval && approved_op == op
+Detected approval && approved_target == target
+Detected approval && approved_cost == cost
+Detected approval && approved_rows == rows
